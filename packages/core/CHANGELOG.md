@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0-beta.13](https://github.com/zkproofport/proofport-app-sdk/compare/core-v0.4.0-beta.12...core-v0.4.0-beta.13) (2026-12-12)
+
+
+### Features
+
+* **core:** pin one staging OPRF key per proof type and name its proof type ([891087d](https://github.com/zkproofport/proofport-app-sdk/commit/891087d0fab16ed5baf10d6bcdfb6bd6f4912767))
+
 ## [0.4.0-beta.12](https://github.com/zkproofport/proofport-app-sdk/compare/core-v0.4.0-beta.11...core-v0.4.0-beta.12) (2026-11-27)
 
 
