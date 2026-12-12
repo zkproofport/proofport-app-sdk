@@ -6,10 +6,15 @@
  * scope against keccak256 mod p of the strings the request named.
  *
  * Matrix (drawn up before the code):
- *   key table    staging and local = TACEO's test key hash, for every proof
- *                type; production has no row and refuses by name; an unknown
+ *   key table    staging and local = the staging network's key per proof type
+ *                for four circuits, TACEO's test key hash for
+ *                dojang_playground; production has no row and refuses by name; an unknown
  *                environment ('', 'Production', 'prod', null, '__proto__') and
  *                an unknown circuit refuse by name; OIDC has no OPRF nullifier
+ *   proof types  every OPRF circuit has a row in staging and local (kebab-case
+ *                name, or null = the public test network for dojang_playground);
+ *                production, an unknown environment / circuit and OIDC refuse
+ *                by name
  *   key hash     the pinned hash accepted; hash + 1, the circuits' fixture
  *                key, the TACEO hash under production, 0, p - 1 refused; the
  *                environment missing refuses naming the option
@@ -37,10 +42,13 @@ import {
   OPRF_CIRCUIT_IDS,
   OPRF_ENVIRONMENTS,
   OPRF_KEY_HASHES,
+  OPRF_PROOF_TYPES,
   OPRF_PUBLIC_INPUT_LAYOUTS,
+  TACEO_STAGING_OPRF_KEYS,
   TACEO_TESTNET_OPRF_KEY_HASH,
   checkOprfProof,
   checkProofIssuer,
+  getOprfProofType,
   getPinnedOprfKeyHash,
   reduceOprfName,
   verifyProofOnChain,
@@ -78,9 +86,18 @@ const giwa = () => attestationInputs('giwa_attestation');
 const L = OPRF_PUBLIC_INPUT_LAYOUTS.giwa_attestation;
 
 describe('the key table', () => {
-  it('staging and local pin TACEO\'s test network key for every proof type; production pins nothing', () => {
+  it('staging and local pin one staging-network key per proof type, and the test network key for dojang_playground; production pins nothing', () => {
+    const expected = {
+      coinbase_attestation: '0x2017e23a0f09fa9fcf236e18814ae9d2456a566a93eb9b711a31a30880984662',
+      coinbase_country_attestation: '0x2ef26b3f9aafed09448475952b6e08b04d9e38ef6379fd51b9504ef936818edc',
+      giwa_attestation: '0x1b3db1bf23c48b9d61663f78f3d92e9ff942954143b0c445e6bf2be86ffb1c48',
+      human_passport_score: '0x014c1e610816cf3f6ef63e32baa4f2354f904bb44c1b146ec809207d668e5a7c',
+      dojang_playground: TACEO_TESTNET_OPRF_KEY_HASH,
+    };
+    expect(Object.keys(expected).sort()).toEqual([...OPRF_CIRCUIT_IDS].sort());
     for (const env of ['staging', 'local'] as const) {
-      for (const id of OPRF_CIRCUIT_IDS) expect(getPinnedOprfKeyHash(env, id)).toBe(TACEO_TESTNET_OPRF_KEY_HASH);
+      expect(OPRF_KEY_HASHES[env]).toEqual(expected);
+      for (const id of OPRF_CIRCUIT_IDS) expect(getPinnedOprfKeyHash(env, id)).toBe(expected[id]);
     }
     expect(OPRF_KEY_HASHES.production).toBeNull();
     expect(TACEO_TESTNET_OPRF_KEY_HASH).toBe(vectors.network.keyHash);
@@ -107,6 +124,47 @@ describe('the key table', () => {
   });
 });
 
+describe('the proof type table', () => {
+  const expected = {
+    coinbase_attestation: 'coinbase-kyc',
+    coinbase_country_attestation: 'coinbase-country',
+    giwa_attestation: 'upbit-kyc',
+    human_passport_score: 'human-passport',
+    dojang_playground: null,
+  };
+
+  it('every OPRF circuit has a row in staging and local; dojang_playground names none (public test network)', () => {
+    expect(Object.keys(expected).sort()).toEqual([...OPRF_CIRCUIT_IDS].sort());
+    for (const env of ['staging', 'local'] as const) {
+      expect(OPRF_PROOF_TYPES[env]).toEqual(expected);
+      for (const id of OPRF_CIRCUIT_IDS) expect(getOprfProofType(env, id)).toBe(expected[id]);
+    }
+  });
+
+  it('each staging key is recorded under the proof type that selects it', () => {
+    for (const [id, key] of Object.entries(TACEO_STAGING_OPRF_KEYS)) expect(getOprfProofType('staging', id)).toBe(key.proofType);
+  });
+
+  it('production has no network and refuses by name', () => {
+    expect(OPRF_PROOF_TYPES.production).toBeNull();
+    for (const id of OPRF_CIRCUIT_IDS) {
+      expect(() => getOprfProofType('production', id)).toThrow("No OPRF key is registered for the 'production' environment");
+    }
+  });
+
+  it.each([['coinbase-kyc'], ['upbit-kyc'], [''], ['__proto__'], ['toString'], [null], [undefined]])('an unknown circuit %j is refused by name', id => {
+    expect(() => getOprfProofType('staging', id)).toThrow(`Unknown circuit '${String(id)}'`);
+  });
+
+  it.each([[''], ['Staging'], ['prod'], [null], ['__proto__']])('an unknown environment %j is refused by name', env => {
+    expect(() => getOprfProofType(env, 'coinbase_attestation')).toThrow(`Unknown OPRF environment '${String(env)}'`);
+  });
+
+  it('OIDC has no OPRF nullifier and no proof type', () => {
+    expect(() => getOprfProofType('staging', 'oidc_domain_attestation')).toThrow('oidc_domain_attestation has no OPRF nullifier');
+  });
+});
+
 describe('the key hash', () => {
   it('the pinned hash is accepted', () => {
     expect(checkOprfProof('giwa_attestation', giwa(), STAGING)).toEqual({ ok: true });
@@ -114,7 +172,9 @@ describe('the key hash', () => {
   });
 
   it.each([
-    ['hash + 1', hex(BigInt(TACEO_TESTNET_OPRF_KEY_HASH) + 1n)],
+    ['hash + 1', hex(BigInt(TACEO_STAGING_OPRF_KEYS.giwa_attestation.keyHash) + 1n)],
+    ['the public test network key', TACEO_TESTNET_OPRF_KEY_HASH],
+    ['another proof type\'s key', TACEO_STAGING_OPRF_KEYS.coinbase_attestation.keyHash],
     ['the circuits\' fixture key', fixtureKeyHash],
     ['zero', hex(0n)],
     ['p - 1', hex(P - 1n)],
@@ -124,7 +184,7 @@ describe('the key hash', () => {
     const r = checkOprfProof('giwa_attestation', inputs, STAGING);
     expect(r).toEqual({
       ok: false,
-      error: `The proof's OPRF key hash ${keyHash} is not the key pinned for giwa_attestation in 'staging' (${TACEO_TESTNET_OPRF_KEY_HASH}), so its nullifier may come from a key someone else holds.`,
+      error: `The proof's OPRF key hash ${keyHash} is not the key pinned for giwa_attestation in 'staging' (${TACEO_STAGING_OPRF_KEYS.giwa_attestation.keyHash}), so its nullifier may come from a key someone else holds.`,
     });
   });
 

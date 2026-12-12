@@ -49,13 +49,16 @@ export {
   readOprfPublicInputs,
   OPRF_KEY_HASHES,
   OPRF_ENVIRONMENTS,
+  OPRF_PROOF_TYPES,
+  TACEO_STAGING_OPRF_KEYS,
   TACEO_TESTNET_OPRF_KEY_HASH,
   getPinnedOprfKeyHash,
+  getOprfProofType,
   checkOprfProof,
   reduceOprfName,
   oprfNameError,
 } from './verifier';
-export type { OprfCircuitId, OprfEnvironment, OprfPublicInputs, OprfPublicInputLayout, ProofRequestContext } from './verifier';
+export type { OprfCircuitId, OprfEnvironment, OprfProofType, OprfStagingCircuitId, OprfPublicInputs, OprfPublicInputLayout, ProofRequestContext } from './verifier';
 
 // Canonical circuit identifiers — the single source of truth.
 // Also available on its own, with no runtime dependencies, via

@@ -33,7 +33,9 @@
  *                for another query, D replaced by another key: false
  *   pin          finalizeOprf with the right expected key hash accepts; with
  *                another refuses before anything else; the network answer is
- *                under TACEO's test key and core's staging pin is its hash
+ *                under TACEO's test key and core's staging pin for
+ *                dojang_playground is its hash; every staging-network key
+ *                hash core pins is the hash of its recorded public key
  *   address      lower case, upper case, valid EIP-55 accepted; a broken
  *                checksum, 19/21 bytes, no 0x, non-hex refused
  *   random       randomOprfBeta: non-zero, below r, two calls differ; no Web
@@ -45,7 +47,7 @@ import vectors from './fixtures/oprf-vectors.json';
 import * as oprf from '../../packages/core/src/oprf';
 import { encodeToCurve, isInSubgroup, isOnCurve, add, GENERATOR, scalarMul } from '../../packages/core/src/oprf/babyjubjub';
 import { P, R } from '../../packages/core/src/oprf/field';
-import { TACEO_TESTNET_OPRF_KEY_HASH, TACEO_TESTNET_OPRF_PUBLIC_KEY, getPinnedOprfKeyHash } from '../../packages/core/src/oprfKeys';
+import { TACEO_STAGING_OPRF_KEYS, TACEO_TESTNET_OPRF_KEY_HASH, TACEO_TESTNET_OPRF_PUBLIC_KEY, getPinnedOprfKeyHash } from '../../packages/core/src/oprfKeys';
 
 const { ethers } = await vi.importActual<typeof import('ethers')>('ethers');
 const hex = (v: bigint) => '0x' + v.toString(16).padStart(64, '0');
@@ -131,10 +133,10 @@ describe('what the evaluations show together', () => {
 
 describe('TACEO public test network', () => {
   const n = vectors.network;
-  it('its answer verifies and gives its nullifier, under the key core pins for staging', () => {
+  it('its answer verifies and gives its nullifier, under the key core pins for dojang_playground in staging', () => {
     const inputs = oprf.finalizeOprf({
       address: '0x' + n.addressField.slice(-40), domain: n.domain, scope: n.scope, beta: n.beta, publicKey: n.publicKey,
-      blindedResponse: n.blindedResponse, dlogE: n.dlogE, dlogS: n.dlogS, expectedKeyHash: getPinnedOprfKeyHash('staging', 'coinbase_attestation'),
+      blindedResponse: n.blindedResponse, dlogE: n.dlogE, dlogS: n.dlogS, expectedKeyHash: getPinnedOprfKeyHash('staging', 'dojang_playground'),
     });
     expect(inputs.nullifier).toBe(n.nullifier);
     expect({ x: inputs.oprf_response_x, y: inputs.oprf_response_y }).toEqual(n.response);
@@ -148,11 +150,39 @@ describe('TACEO public test network', () => {
     expect(n.keyHash).toBe(TACEO_TESTNET_OPRF_KEY_HASH);
   });
 
+  it('is not the key of any circuit on the staging network', () => {
+    for (const id of ['coinbase_attestation', 'coinbase_country_attestation', 'giwa_attestation', 'human_passport_score'] as const) {
+      expect(() => oprf.finalizeOprf({
+        address: '0x' + n.addressField.slice(-40), domain: n.domain, scope: n.scope, beta: n.beta, publicKey: n.publicKey,
+        blindedResponse: n.blindedResponse, dlogE: n.dlogE, dlogS: n.dlogS, expectedKeyHash: getPinnedOprfKeyHash('staging', id),
+      })).toThrow(/is under key hash 0x039ecd4e/);
+    }
+  });
+
   it('refuses the same answer against another pinned key, before checking anything else', () => {
     expect(() => oprf.finalizeOprf({
       address: '0x' + n.addressField.slice(-40), domain: n.domain, scope: n.scope, beta: n.beta, publicKey: n.publicKey,
       blindedResponse: n.blindedResponse, dlogE: n.dlogE, dlogS: n.dlogS, expectedKeyHash: vectors.evaluations[0].keyHash,
     })).toThrow(/is under key hash 0x039ecd4e.*not the pinned 0x013f6250/);
+  });
+});
+
+describe('TACEO staging network keys', () => {
+  it.each(Object.entries(TACEO_STAGING_OPRF_KEYS))('%s: the pinned hash is the hash of the recorded public key', (id, key) => {
+    expect(oprf.oprfKeyHash(key.publicKey)).toBe(key.keyHash);
+    expect(getPinnedOprfKeyHash('staging', id)).toBe(key.keyHash);
+    expect(getPinnedOprfKeyHash('local', id)).toBe(key.keyHash);
+  });
+
+  it('every key is a subgroup point, and no two proof types share a key', () => {
+    const keys = Object.values(TACEO_STAGING_OPRF_KEYS);
+    for (const k of keys) {
+      expect(isOnCurve(pt(k.publicKey))).toBe(true);
+      expect(isInSubgroup(pt(k.publicKey))).toBe(true);
+    }
+    expect(new Set(keys.map(k => k.keyHash)).size).toBe(4);
+    expect(new Set(keys.map(k => k.proofType)).size).toBe(4);
+    expect(keys.map(k => k.keyHash)).not.toContain(TACEO_TESTNET_OPRF_KEY_HASH);
   });
 });
 

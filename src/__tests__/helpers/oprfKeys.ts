@@ -5,8 +5,9 @@
  * WHY. Every real proof committed under fixtures/ was made by the circuits'
  * acceptance runs, whose OPRF answers come from a local TEST key per circuit
  * id (circuits/scripts/oprf-nullifier/oprf.js `fixtureKey`, derived from a
- * public string). Their `oprf_key_hash` is therefore not TACEO's test network
- * key, which is what staging pins. A test that verifies one of those proofs
+ * public string). Their `oprf_key_hash` is therefore none of the network keys
+ * staging pins (TACEO's staging network key per proof type, the public test
+ * network key for dojang_playground). A test that verifies one of those proofs
  * end to end is about the verifier's wiring (bb.js, the key table, the issuer
  * checks), so it runs against this table. The hashes are not typed in here:
  * they are the `circuits fixture key for <id>` rows of oprf-vectors.json,
