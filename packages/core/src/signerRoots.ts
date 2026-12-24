@@ -2,7 +2,7 @@
  * The signer-list Merkle root an attestation proof carries must be the root of
  * the published signer set.
  *
- * coinbase_attestation, coinbase_country_attestation and giwa_attestation
+ * coinbase_attestation, coinbase_country_attestation, giwa_attestation and binance_attestation
  * prove that the attestation transaction was signed by a member of the tree
  * whose root is `signer_list_merkle_root` -- a PUBLIC INPUT the prover
  * supplies. A prover who builds a tree of their own keys, signs a fake
@@ -14,11 +14,11 @@
  * Expected roots come from signerRoots.generated.ts, which
  * scripts/generate-signer-roots.mjs computes from the provers' own lists.
  */
-import { COINBASE_SIGNER_SET, GIWA_SIGNER_SET, type SignerSet } from './signerRoots.generated';
+import { BINANCE_SIGNER_SET, COINBASE_SIGNER_SET, GIWA_SIGNER_SET, type SignerSet } from './signerRoots.generated';
 import type { IssuerCheckResult } from './oidcProviderKeys';
-import { COINBASE_ATTESTATION_PUBLIC_INPUT_COUNT, COINBASE_COUNTRY_PUBLIC_INPUT_COUNT, GIWA_ATTESTATION_PUBLIC_INPUT_COUNT } from './chain';
+import { BINANCE_ATTESTATION_PUBLIC_INPUT_COUNT, COINBASE_ATTESTATION_PUBLIC_INPUT_COUNT, COINBASE_COUNTRY_PUBLIC_INPUT_COUNT, GIWA_ATTESTATION_PUBLIC_INPUT_COUNT } from './chain';
 
-export { COINBASE_SIGNER_SET, GIWA_SIGNER_SET } from './signerRoots.generated';
+export { BINANCE_SIGNER_SET, COINBASE_SIGNER_SET, GIWA_SIGNER_SET } from './signerRoots.generated';
 export type { SignerSet } from './signerRoots.generated';
 
 export interface SignerRootLayout {
@@ -41,6 +41,7 @@ export const SIGNER_ROOT_LAYOUTS = Object.freeze({
   coinbase_attestation: { rootStart: 96, publicInputCount: COINBASE_ATTESTATION_PUBLIC_INPUT_COUNT, set: COINBASE_SIGNER_SET, issuer: 'Coinbase' },
   coinbase_country_attestation: { rootStart: 96, publicInputCount: COINBASE_COUNTRY_PUBLIC_INPUT_COUNT, set: COINBASE_SIGNER_SET, issuer: 'Coinbase' },
   giwa_attestation: { rootStart: 96, publicInputCount: GIWA_ATTESTATION_PUBLIC_INPUT_COUNT, set: GIWA_SIGNER_SET, issuer: 'the GIWA attester' },
+  binance_attestation: { rootStart: 96, publicInputCount: BINANCE_ATTESTATION_PUBLIC_INPUT_COUNT, set: BINANCE_SIGNER_SET, issuer: 'Binance' },
 } as const satisfies Record<string, SignerRootLayout>);
 
 /** The check for one circuit's layout. */

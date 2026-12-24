@@ -29,6 +29,7 @@ import { CIRCUIT_METADATA } from '../constants';
 import {
   COINBASE_ATTESTATION_PUBLIC_INPUT_LAYOUT,
   COINBASE_COUNTRY_PUBLIC_INPUT_LAYOUT,
+  BINANCE_ATTESTATION_PUBLIC_INPUT_LAYOUT,
   DOJANG_PLAYGROUND_PUBLIC_INPUT_LAYOUT,
   GIWA_ATTESTATION_PUBLIC_INPUT_LAYOUT,
 } from '../verifier';
@@ -64,12 +65,14 @@ const SPEC = {
   giwa_attestation: [133, 128, 129, 130, 131],
   dojang_playground: [101, 96, 97, 98, 99],
   human_passport_score: [135, 128, 129, 130, 131],
+  binance_attestation: [133, 128, 129, 130, 131],
 } as const;
 
 // attested_at, where a circuit has one: the device statement's time, last.
 const ATTESTED_AT = {
   coinbase_attestation: [COINBASE_ATTESTATION_PUBLIC_INPUT_LAYOUT.ATTESTED_AT, 132],
   coinbase_country_attestation: [COINBASE_COUNTRY_PUBLIC_INPUT_LAYOUT.ATTESTED_AT, 154],
+  binance_attestation: [BINANCE_ATTESTATION_PUBLIC_INPUT_LAYOUT.ATTESTED_AT, 132],
   giwa_attestation: [GIWA_ATTESTATION_PUBLIC_INPUT_LAYOUT.ATTESTED_AT, 132],
   dojang_playground: [DOJANG_PLAYGROUND_PUBLIC_INPUT_LAYOUT.ATTESTED_AT, 100],
 } as const;

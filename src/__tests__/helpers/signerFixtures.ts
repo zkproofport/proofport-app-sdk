@@ -9,6 +9,7 @@
  * mod p, and a nullifier.
  */
 import {
+  BINANCE_ATTESTATION_PUBLIC_INPUT_LAYOUT,
   SIGNER_ROOT_LAYOUTS,
   COINBASE_ATTESTATION_PUBLIC_INPUT_LAYOUT,
   COINBASE_COUNTRY_PUBLIC_INPUT_LAYOUT,
@@ -53,6 +54,7 @@ const ATTESTED_AT_INDEX: Readonly<Record<RootCircuit, number>> = {
   coinbase_attestation: COINBASE_ATTESTATION_PUBLIC_INPUT_LAYOUT.ATTESTED_AT,
   coinbase_country_attestation: COINBASE_COUNTRY_PUBLIC_INPUT_LAYOUT.ATTESTED_AT,
   giwa_attestation: GIWA_ATTESTATION_PUBLIC_INPUT_LAYOUT.ATTESTED_AT,
+  binance_attestation: BINANCE_ATTESTATION_PUBLIC_INPUT_LAYOUT.ATTESTED_AT,
 };
 
 export function attestationInputs(circuit: RootCircuit, root: string = SIGNER_ROOT_LAYOUTS[circuit].set.root): string[] {

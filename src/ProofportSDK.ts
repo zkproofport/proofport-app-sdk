@@ -406,6 +406,7 @@ export class ProofportSDK {
     dojang_playground: 'scoped',
     // Scoped, plus the score threshold the proof must carry.
     human_passport_score: 'passport',
+    binance_attestation: 'scoped',
   } as const satisfies Record<CircuitId, 'scoped' | 'country' | 'passport'>;
 
   // ============ Deep Link Generation ============

@@ -4,8 +4,8 @@
  * root each attestation circuit's proof must carry, computed from the signer
  * lists the provers actually build their trees from.
  *
- * Why: coinbase_attestation, coinbase_country_attestation and giwa_attestation
- * take `signer_list_merkle_root` as a PUBLIC INPUT. The circuit proves the
+ * Why: coinbase_attestation, coinbase_country_attestation, giwa_attestation and
+ * binance_attestation take `signer_list_merkle_root` as a PUBLIC INPUT. The circuit proves the
  * attestation was signed by a member of the tree with that root -- whatever
  * tree the prover chose. A proof over a tree of the prover's own keys verifies
  * unless the verifier compares the root with the published signer set.
@@ -15,6 +15,9 @@
  *   proofport-app  src/config/contracts.ts   AUTHORIZED_SIGNERS        (mobile prover, Coinbase)
  *   proofport-app  src/utils/giwaKyc.ts      GIWA_AUTHORIZED_SIGNERS   (mobile prover, GIWA)
  *   proofport-ai   src/config/contracts.ts   AUTHORIZED_SIGNERS, GIWA_AUTHORIZED_SIGNERS (server prover)
+ *   this repository scripts/signer-lists/binance-operators.json (Binance KYC;
+ *     written by scripts/read-binance-operators.mjs. The app reads core's
+ *     BINANCE_SIGNER_SET, so there is no second list to compare)
  *   (openstoa kept a cross-check copy until fb72225, 2026-10-27; it now
  *   verifies through core and holds no list of its own)
  * The lists must agree, IN ORDER (the order fixes the tree), or this stops.
@@ -65,6 +68,15 @@ function agree(label, sources) {
   return first.list;
 }
 
+/** The Binance operators: this repository's own file, which core's export is the only reader's copy of. */
+function readOperators() {
+  const path = 'scripts/signer-lists/binance-operators.json';
+  const list = JSON.parse(readFileSync(join(sdkRoot, path), 'utf8')).operators.map(a => ethers.getAddress(a));
+  if (list.length === 0 || list.length > 256) throw new Error(`${path}: ${list.length} operators; the circuit's tree holds 1 to 256`);
+  if (new Set(list).size !== list.length) throw new Error(`${path} lists an operator twice`);
+  return { list, where: path };
+}
+
 function merkleRoot(addresses) {
   let layer = addresses.map(a => ethers.keccak256(ethers.getBytes(a)));
   while (layer.length > 1) {
@@ -87,10 +99,12 @@ const giwaSources = [
 ];
 const coinbase = agree('Coinbase signers', coinbaseSources);
 const giwa = agree('GIWA signers', giwaSources);
+const binanceSource = readOperators();
 
 const sets = {
   COINBASE: { signers: coinbase, root: merkleRoot(coinbase), sources: coinbaseSources.map(s => s.where) },
   GIWA: { signers: giwa, root: merkleRoot(giwa), sources: giwaSources.map(s => s.where) },
+  BINANCE: { signers: binanceSource.list, root: merkleRoot(binanceSource.list), sources: [binanceSource.where] },
 };
 
 const lines = [
@@ -126,5 +140,5 @@ if (check) {
   console.log(`${target} matches the provers' signer lists.`);
 } else {
   writeFileSync(target, output);
-  console.log(`Wrote ${target}: Coinbase ${sets.COINBASE.root}, GIWA ${sets.GIWA.root}.`);
+  console.log(`Wrote ${target}: Coinbase ${sets.COINBASE.root}, GIWA ${sets.GIWA.root}, Binance ${sets.BINANCE.root} (${sets.BINANCE.signers.length} operators).`);
 }

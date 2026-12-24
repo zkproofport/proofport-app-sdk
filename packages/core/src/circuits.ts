@@ -61,6 +61,8 @@ export const CIRCUIT_IDS = Object.freeze({
   DOJANG_PLAYGROUND: 'dojang_playground',
   /** Human Passport score (scoreV2 on Base) at or above a threshold. Officially supported. */
   HUMAN_PASSPORT_SCORE: 'human_passport_score',
+  /** Binance KYC, from the Binance Account Bound Token (BABT) on BNB Smart Chain. Experimental. */
+  BINANCE_ATTESTATION: 'binance_attestation',
 } as const);
 
 /**
@@ -102,6 +104,8 @@ export const CIRCUIT_SUPPORT_STATUS: Readonly<Record<CircuitId, CircuitSupportSt
     // Mainnet data (Base) and mainnet verifiers; the issuer is Human
     // Passport's production key.
     human_passport_score: 'supported',
+    // Mainnet data (BNB Smart Chain), testnet verifier, iPhone package only.
+    binance_attestation: 'experimental',
   } as const);
 
 /**
@@ -194,6 +198,11 @@ const CIRCUIT_PACKAGE_ROWS = {
   // One package for every signer: the wallet signs, no device attestation.
   human_passport_score: {
     standard: { packageDir: 'human-passport-score', vkPath: 'human-passport-score/target/vk/vk', deployScriptName: 'HumanPassportScore' },
+  },
+  // The iPhone / server signer package only: there is no Android package, so an
+  // `android` claim is refused by name (getCircuitPackage).
+  binance_attestation: {
+    standard: { packageDir: 'binance-attestation', vkPath: 'binance-attestation/target/vk/vk', deployScriptName: 'BinanceAttestation' },
   },
 } satisfies Record<CircuitId, { readonly standard: CircuitPackage } & Partial<Record<SignerVariant, CircuitPackage>>>;
 
@@ -500,6 +509,8 @@ export const CIRCUIT_ACTION_BINDING = {
   dojang_playground: 'optional',
   // Same branch as GIWA (human-passport-score/src/main.nr, shared signed_digest).
   human_passport_score: 'optional',
+  // Same branch as GIWA (binance-libs/src/babt.nr, shared signed_digest).
+  binance_attestation: 'optional',
 } satisfies Record<CircuitId, CircuitActionBinding>;
 
 /*
@@ -543,6 +554,8 @@ export const CIRCUIT_NEEDS_WALLET_SIGNATURE = {
   dojang_playground: true,
   // The wallet the score attestation names signs the request.
   human_passport_score: true,
+  // The wallet the BABT was minted to signs the request.
+  binance_attestation: true,
 } satisfies Record<CircuitId, boolean>;
 
 // ============ Human Passport (human_passport_score) ============

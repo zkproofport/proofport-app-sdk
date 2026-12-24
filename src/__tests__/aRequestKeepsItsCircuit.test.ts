@@ -18,10 +18,11 @@ const INPUTS: Record<string, Record<string, unknown>> = {
   giwa_attestation: { scope: 'myapp.com', oprfDomain: 'myapp.com' },
   dojang_playground: { scope: 'myapp.com', oprfDomain: 'myapp.com' },
   human_passport_score: { scope: 'myapp.com', oprfDomain: 'myapp.com', minScore: 20 },
+  binance_attestation: { scope: 'myapp.com', oprfDomain: 'myapp.com' },
 };
 
 describe('a request keeps the circuit it was asked for', () => {
-  it.each(['coinbase_attestation', 'coinbase_country_attestation', 'oidc_domain_attestation', 'giwa_attestation', 'dojang_playground', 'human_passport_score'])(
+  it.each(['coinbase_attestation', 'coinbase_country_attestation', 'oidc_domain_attestation', 'giwa_attestation', 'dojang_playground', 'human_passport_score', 'binance_attestation'])(
     '%s',
     circuit => {
       expect(create(circuit, INPUTS[circuit]).circuit).toBe(circuit);

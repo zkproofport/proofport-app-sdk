@@ -107,6 +107,7 @@ Scope and nullifier offsets are core's `PUBLIC_INPUT_OFFSETS`
 | `oidc_domain_attestation` | 148 | pubkey_modulus_limbs 0-17 (RSA-2048 modulus as 18 x 120-bit limbs, least significant first), domain storage 18-81, domain length 82, scope 83-114, nullifier 115-146, provider 147 (0 Google, 1 Microsoft) |
 | `giwa_attestation` | 192 | signal_hash 0-31, domain_separator 32-63, action_hash 64-95, signer_list_merkle_root 96-127, scope 128-159, nullifier 160-191 |
 | `dojang_playground` | 160 | signal_hash 0-31, domain_separator 32-63, action_hash 64-95, scope 96-127, nullifier 128-159 |
+| `binance_attestation` | 133 | `giwa_attestation` v2's order: signal_hash 0-31, domain_separator 32-63, action_hash 64-95, signer_list_merkle_root 96-127, oprf_key_hash 128, domain 129, scope 130, nullifier 131, attested_at 132 |
 
 This section said Coinbase KYC had 2 public inputs and Country 14, with the
 Country nullifier at 192-223, until 2026-10-23; none of that was ever the
@@ -165,6 +166,17 @@ SDK's `verifyOnChain`, `verifyResponseOnChain`, `verifyResponseOffChain`:
   hold it to the verifier clock: at most 900 s behind, 300 s ahead, below
   2^64. The earlier 132 / 100 shapes are refused by name ("made before the
   device status statement"); Dojang's check has no signer root.
+- `binance_attestation` (2026-12-24): `signer_list_merkle_root` must be
+  `BINANCE_SIGNER_SET`'s, and `attested_at` is held to the same window
+  (`checkBinanceAttestationProof`). The set is the token's ten operator
+  accounts in grant order, read from the grant block by
+  `scripts/read-binance-operators.mjs`; `scripts/signer-lists/binance-operators.json`
+  is the one copy, and the app builds its tree from core's export.
+  Its OPRF key row is `coinbase-kyc`'s staging key, a temporary loan
+  (`oprfKeyHashes.ts`): the OPRF query carries no circuit id, so until Binance
+  KYC has its own key, one wallet gets the SAME nullifier from a Coinbase KYC
+  and a Binance KYC proof under one domain and scope, and every Binance
+  nullifier changes when the key does.
 
 **Country Codes:**
 
@@ -678,7 +690,7 @@ empty row. `CoinbaseAttestationV2Android` and
 still records are skipped by name in `NOT_PINNED_HERE` and have no circuit id
 in core. The SDK picks the chain per environment from `VERIFICATION_CHAINS`
 (`src/constants.ts`, mirroring the app's `CIRCUIT_NETWORKS`): production uses
-Base 8453 for Coinbase/Country/OIDC, GIWA Sepolia 91342 for GIWA/Dojang;
+Base 8453 for Coinbase/Country/OIDC, GIWA Sepolia 91342 for GIWA/Dojang, BSC testnet 97 for Binance KYC;
 staging/local use 84532 and 91342. An SDK
 built with `new ProofportSDK(config)` must name one -- `environment: 'local'`
 next to a custom `relayUrl`, as the demo pages do for a LAN relay -- or
@@ -1064,6 +1076,7 @@ const RPC_ENDPOINTS: Record<number, string> = {
   84532: 'https://sepolia.base.org',  // Base Sepolia (testnet)
   8453: 'https://mainnet.base.org',   // Base Mainnet (production)
   91342: 'https://sepolia-rpc.giwa.io', // GIWA Sepolia (testnet)
+  97: 'https://bsc-testnet-dataseed.bnbchain.org', // BNB Smart Chain testnet
 };
 ```
 

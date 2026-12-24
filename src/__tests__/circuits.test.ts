@@ -34,6 +34,7 @@ const NARGO_CIRCUIT_NAMES = [
   'giwa_attestation',
   'dojang_playground',
   'human_passport_score',
+  'binance_attestation',
 ];
 
 /** Hyphenated route / directory names from other repos. Never circuit IDs. */
@@ -122,7 +123,8 @@ describe('circuit support status', () => {
     // GIWA moved here from 'planned' on 2026-09-22, when its circuit gained
     // the optional EIP-712 action and its verifier was redeployed on GIWA
     // Sepolia. 'planned' had stopped being true: the demo already requests it.
-    expect([...EXPERIMENTAL_CIRCUIT_IDS]).toEqual(['giwa_attestation', 'dojang_playground']);
+    expect([...EXPERIMENTAL_CIRCUIT_IDS]).toEqual(['giwa_attestation', 'dojang_playground', 'binance_attestation']);
+    expect(isSupportedCircuitId('binance_attestation')).toBe(false);
     expect(isSupportedCircuitId('dojang_playground')).toBe(false);
     expect(isSupportedCircuitId('giwa_attestation')).toBe(false);
     expect(isCircuitId('giwa_attestation')).toBe(true);

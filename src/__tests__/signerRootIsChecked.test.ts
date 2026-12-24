@@ -16,6 +16,7 @@ import {
   SIGNER_ROOT_LAYOUTS,
   COINBASE_SIGNER_SET,
   GIWA_SIGNER_SET,
+  BINANCE_SIGNER_SET,
   ALL_CIRCUIT_IDS,
 } from '../verifier';
 import { verifyProofOffChain } from '../offChainVerifier';
@@ -72,6 +73,7 @@ describe('the expected roots are the roots of the published signer lists', () =>
   it('recomputes each committed root from its committed list (a hand-edited hex fails here)', async () => {
     expect(await rootOf([...COINBASE_SIGNER_SET.signers])).toBe(COINBASE_SIGNER_SET.root);
     expect(await rootOf([...GIWA_SIGNER_SET.signers])).toBe(GIWA_SIGNER_SET.root);
+    expect(await rootOf([...BINANCE_SIGNER_SET.signers])).toBe(BINANCE_SIGNER_SET.root);
   });
 
   it('every circuit whose public inputs name a signer root has a check, and every circuit has one', () => {

@@ -5,6 +5,8 @@
  * offsets written down (or `null` written, with the reason).
  */
 import {
+  BINANCE_ATTESTATION_PUBLIC_INPUT_COUNT,
+  BINANCE_ATTESTATION_PUBLIC_INPUT_LAYOUT as BINANCE,
   COINBASE_ATTESTATION_PUBLIC_INPUT_COUNT,
   COINBASE_ATTESTATION_PUBLIC_INPUT_LAYOUT as KYC,
   COINBASE_COUNTRY_PUBLIC_INPUT_COUNT,
@@ -75,6 +77,7 @@ export const OPRF_PUBLIC_INPUT_LAYOUTS = Object.freeze({
     100: `Dojang Playground ${PRE_STATEMENT}`,
   }),
   human_passport_score: row(HUMAN_PASSPORT_SCORE_PUBLIC_INPUT_COUNT, HP, { 195: `Human Passport ${PRE_OPRF}` }),
+  binance_attestation: row(BINANCE_ATTESTATION_PUBLIC_INPUT_COUNT, BINANCE, {}),
 } satisfies Record<CircuitId, OprfPublicInputLayout | null>);
 
 /** The circuits that publish an OPRF nullifier. */

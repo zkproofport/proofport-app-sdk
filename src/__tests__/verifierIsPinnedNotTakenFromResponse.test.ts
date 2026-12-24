@@ -172,6 +172,11 @@ describe('getPinnedVerifier', () => {
       }
     }
   });
+
+  it('a chain the circuit has no verifier on is refused by name, never given another circuit\'s contract', async () => {
+    expect(() => getPinnedVerifier('binance_attestation', 84532)).toThrow('No binance_attestation verifier is deployed on chain 84532. Chains with one: 97.');
+    expect(() => getPinnedVerifier('coinbase_attestation', 97)).toThrow(/No coinbase_attestation verifier is deployed on chain 97\. Chains with one: /);
+  });
 });
 
 describe('ProofportSDK.verifyResponseOnChain', () => {

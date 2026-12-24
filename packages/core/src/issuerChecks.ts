@@ -12,6 +12,7 @@ import { checkOidcProviderKey, type IssuerCheckResult, type OidcKeyCheckOptions 
 import { checkOidcPolicy, type OidcPolicyOptions } from './oidcPolicy';
 import { SIGNER_ROOT_LAYOUTS, signerRootCheck } from './signerRoots';
 import {
+  checkBinanceAttestationProof,
   checkCoinbaseAttestationProof,
   checkCoinbaseCountryProof,
   checkDojangPlaygroundProof,
@@ -98,6 +99,8 @@ export const CIRCUIT_ISSUER_CHECKS = {
   // threshold too, compared when the caller knows the request
   // (./humanPassportPolicy).
   human_passport_score: (publicInputs, options) => checkHumanPassportProof(publicInputs, { minScore: options.minScore }),
+  // signer_list_merkle_root (the BABT operators) and attested_at (./coinbasePolicy).
+  binance_attestation: checkBinanceAttestationProof,
 } satisfies Record<CircuitId, IssuerCheck | null>;
 
 /**

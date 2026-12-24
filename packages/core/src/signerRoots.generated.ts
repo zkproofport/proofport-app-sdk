@@ -14,11 +14,17 @@ export interface SignerSet {
 export const COINBASE_SIGNER_SET: SignerSet = Object.freeze({
   signers: Object.freeze(['0x952f32128AF084422539C4Ff96df5C525322E564', '0x8844591D47F17bcA6F5dF8f6B64F4a739F1C0080', '0x88FE64EA2E121f49bb77ABEA6c0A45e93638c3C5', '0x44ACE9abB148e8412AC4492e9A1AE6bd88226803']),
   root: '0xb60da9815c76261b61a1e91f199de5845fc171a6500e57c4240d2ac61d85e2bf',
-  sources: Object.freeze(['proofport-app@f840d40:src/config/contracts.ts#AUTHORIZED_SIGNERS', 'proofport-ai@854ef49:src/config/contracts.ts#AUTHORIZED_SIGNERS']),
+  sources: Object.freeze(['proofport-app@b71fc86:src/config/contracts.ts#AUTHORIZED_SIGNERS', 'proofport-ai@94dc235:src/config/contracts.ts#AUTHORIZED_SIGNERS']),
 });
 
 export const GIWA_SIGNER_SET: SignerSet = Object.freeze({
   signers: Object.freeze(['0xEE099845CDfF93e73aDcBcB36A9B93578bcCed4b']),
   root: '0xad0e6d81c16211cd9d5d1580bbcea34f90a7dbf861530724a28bcba585360b92',
-  sources: Object.freeze(['proofport-app@f840d40:src/utils/giwaKyc.ts#GIWA_AUTHORIZED_SIGNERS', 'proofport-ai@854ef49:src/config/contracts.ts#GIWA_AUTHORIZED_SIGNERS']),
+  sources: Object.freeze(['proofport-app@b71fc86:src/utils/giwaKyc.ts#GIWA_AUTHORIZED_SIGNERS', 'proofport-ai@94dc235:src/config/contracts.ts#GIWA_AUTHORIZED_SIGNERS']),
+});
+
+export const BINANCE_SIGNER_SET: SignerSet = Object.freeze({
+  signers: Object.freeze(['0x9DE7b11C9BEC174488ad6790327c69fc16a34De9', '0x8d71050Dff13214e43f8a14cDC7D1b49E8F2D665', '0x3925ABEDBF7f3C4C41B3120B6F3648cF73d1B1E3', '0x014361E910de981b34acfDbE43F8940AF977dA56', '0x78238108772684C9a4381225C2d748990CE39092', '0xD98727eA02607b5e83424A9D02fBA566560e6Be5', '0xcbD6541001C7f81213326A369B4CC7dB4857Aa2E', '0xC911548cE22a1e315285C5F8293004100A540AF6', '0x54156804d8D1a6667b33329c09c891BeE3B1f094', '0xB5F7d3c5B915648b49EAe343DE293B51A31A2be5']),
+  root: '0xb946b9871beba76f671c96ac51af6b36a884695bb4a4d43b4951601ce773d9ba',
+  sources: Object.freeze(['scripts/signer-lists/binance-operators.json']),
 });

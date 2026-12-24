@@ -92,6 +92,7 @@ describe('ProofportSDK - Utility Methods', () => {
       'giwa_attestation',
       'dojang_playground',
       'human_passport_score',
+      'binance_attestation',
     ]);
   });
 });

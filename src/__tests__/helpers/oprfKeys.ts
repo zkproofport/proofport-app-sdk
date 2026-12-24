@@ -41,6 +41,9 @@ export const FIXTURE_OPRF_KEY_HASHES = Object.freeze({
   giwa_attestation: fixtureRow('giwa_attestation'),
   dojang_playground: fixtureRow('dojang_playground'),
   human_passport_score: fixtureRow('human_passport_score'),
+  // No committed Binance proof fixture reads this row; it mirrors staging, where
+  // Binance KYC borrows Coinbase KYC's key.
+  binance_attestation: fixtureRow('coinbase_attestation'),
 });
 
 export function withFixtureOprfKeys(actual: typeof KeyHashes): typeof KeyHashes {

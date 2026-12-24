@@ -19,8 +19,14 @@
  * statement about their GIWA Sepolia attestation -- neither revoked nor
  * expired at `attested_at` (circuits giwa-v2-libs/src/statement.nr) -- and are
  * judged here by the same rule. The Dojang Playground has no signer list.
+ *
+ * Binance KYC's statement says the wallet held the token at `attested_at`
+ * (circuits binance-libs/src/statement.nr). A token revoked after the read is
+ * caught by the same window and by nothing else, so the same rule applies.
  */
 import {
+  BINANCE_ATTESTATION_PUBLIC_INPUT_COUNT,
+  BINANCE_ATTESTATION_PUBLIC_INPUT_LAYOUT,
   COINBASE_ATTESTATION_PUBLIC_INPUT_COUNT,
   COINBASE_ATTESTATION_PUBLIC_INPUT_LAYOUT,
   COINBASE_COUNTRY_PUBLIC_INPUT_COUNT,
@@ -155,6 +161,19 @@ export const checkGiwaAttestationProof: (publicInputs: readonly string[]) => Pro
   superseded: OPRF_PUBLIC_INPUT_LAYOUTS.giwa_attestation.superseded,
   attestedAt: GIWA_ATTESTATION_PUBLIC_INPUT_LAYOUT.ATTESTED_AT,
   root: SIGNER_ROOT_LAYOUTS.giwa_attestation,
+});
+
+/**
+ * Check a `binance_attestation` proof's public input count, operator-list root
+ * (96) and `attested_at` (132). Never throws for anything the proof's sender
+ * controls.
+ */
+export const checkBinanceAttestationProof: (publicInputs: readonly string[]) => Promise<IssuerCheckResult> = coinbaseV2Check({
+  label: 'Binance KYC',
+  count: BINANCE_ATTESTATION_PUBLIC_INPUT_COUNT,
+  superseded: OPRF_PUBLIC_INPUT_LAYOUTS.binance_attestation.superseded,
+  attestedAt: BINANCE_ATTESTATION_PUBLIC_INPUT_LAYOUT.ATTESTED_AT,
+  root: SIGNER_ROOT_LAYOUTS.binance_attestation,
 });
 
 /**

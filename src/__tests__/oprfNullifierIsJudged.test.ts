@@ -92,6 +92,8 @@ describe('the key table', () => {
       coinbase_country_attestation: '0x2ef26b3f9aafed09448475952b6e08b04d9e38ef6379fd51b9504ef936818edc',
       giwa_attestation: '0x1b3db1bf23c48b9d61663f78f3d92e9ff942954143b0c445e6bf2be86ffb1c48',
       human_passport_score: '0x014c1e610816cf3f6ef63e32baa4f2354f904bb44c1b146ec809207d668e5a7c',
+      // Temporary: Coinbase KYC's key (oprfKeyHashes.ts, 2026-12-24).
+      binance_attestation: '0x2017e23a0f09fa9fcf236e18814ae9d2456a566a93eb9b711a31a30880984662',
       dojang_playground: TACEO_TESTNET_OPRF_KEY_HASH,
     };
     expect(Object.keys(expected).sort()).toEqual([...OPRF_CIRCUIT_IDS].sort());
@@ -130,6 +132,7 @@ describe('the proof type table', () => {
     coinbase_country_attestation: 'coinbase-country',
     giwa_attestation: 'upbit-kyc',
     human_passport_score: 'human-passport',
+    binance_attestation: 'coinbase-kyc',
     dojang_playground: null,
   };
 

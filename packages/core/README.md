@@ -19,7 +19,7 @@ the relay and off-chain verification.
 refuse a proof the contract would accept when its public inputs do not say what
 a verifier needs:
 
-- **Signer-list root** (Coinbase KYC, Coinbase country, GIWA): must be the root
+- **Signer-list root** (Coinbase KYC, Coinbase country, GIWA, Binance KYC): must be the root
   of the published signer set.
 - **OIDC domain** (`oidc_domain_attestation`, 214 public inputs): the token's
   audience must be a ZKProofport sign-in client, its nonce mode must be the one

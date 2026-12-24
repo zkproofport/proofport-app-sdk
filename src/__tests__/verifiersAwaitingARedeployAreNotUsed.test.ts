@@ -88,7 +88,8 @@ describe('the generated table on this branch (Noir 1.0.0 / bb 6.0.0 rebuild, tes
   // circuits 5a1f906 (2026-11-20) redeployed every shipped package on Base
   // Sepolia, Ethereum Sepolia and GIWA Sepolia; circuits 951f273 (2026-11-27)
   // replaced GIWA Sepolia's two with the six GIWA KYC / Dojang Playground v2
-  // packages. Mainnet (1, 8453) waits for its own redeploy: rewrite this
+  // packages; circuits 02fcf9c (2026-12-24) added Binance KYC on BNB Smart
+  // Chain testnet. Mainnet (1, 8453) waits for its own redeploy: rewrite this
   // block when that is regenerated.
   const pinnedRows = () =>
     [
@@ -96,11 +97,11 @@ describe('the generated table on this branch (Noir 1.0.0 / bb 6.0.0 rebuild, tes
       ...Object.values(real.PINNED_VARIANT_VERIFIERS).flatMap(byCircuit => Object.values(byCircuit)),
     ].flatMap(byChain => Object.entries(byChain ?? {}).map(([chain, row]) => ({ chain: Number(chain), ...(row as { address: string; circuitsCommit: string; vkSha256: string; keyFrom: string }) })));
 
-  it('pins the 26 testnet verifiers and lists the 20 mainnet ones as awaiting a redeploy', () => {
+  it('pins the 27 testnet verifiers and lists the 20 mainnet ones as awaiting a redeploy', () => {
     const pinned = pinnedRows();
-    expect(pinned.length).toBe(26);
+    expect(pinned.length).toBe(27);
     expect(pinned.filter(r => r.chain === 91342).length).toBe(6);
-    expect([...new Set(pinned.map(r => r.chain))].sort((a, b) => a - b)).toEqual([84532, 91342, 11155111]);
+    expect([...new Set(pinned.map(r => r.chain))].sort((a, b) => a - b)).toEqual([97, 84532, 91342, 11155111]);
     expect(real.AWAITING_REDEPLOY.length).toBe(20);
     expect([...new Set(real.AWAITING_REDEPLOY.map(r => r.chainId))].sort((a, b) => a - b)).toEqual([1, 8453]);
   });
@@ -119,11 +120,11 @@ describe('the generated table on this branch (Noir 1.0.0 / bb 6.0.0 rebuild, tes
     }
   });
 
-  it('only the six GIWA Sepolia v2 verifiers had their key established from the creation code', () => {
+  it('only the six GIWA Sepolia v2 verifiers and Binance KYC had their key established from the creation code', () => {
     // Deployed from the local build before the keys were committed (sdk-dev.md,
     // "GIWA KYC and Dojang Playground v2 in core").
     const fromCode = pinnedRows().filter(r => r.keyFrom === 'initcode');
-    expect(fromCode.map(r => r.chain)).toEqual([91342, 91342, 91342, 91342, 91342, 91342]);
+    expect(fromCode.map(r => r.chain).sort((a, b) => a - b)).toEqual([97, 91342, 91342, 91342, 91342, 91342, 91342]);
     expect(pinnedRows().filter(r => r.keyFrom !== 'initcode').every(r => r.keyFrom === 'commit')).toBe(true);
   });
 
@@ -143,11 +144,11 @@ describe('the generated table on this branch (Noir 1.0.0 / bb 6.0.0 rebuild, tes
 
   it('the keys are bb 6.0.0 keys fetched at the committed circuits rebuild, the one source of every key', () => {
     expect(real.VERIFICATION_KEY_BB_VERSION).toBe('6.0.0');
-    // circuits main 9993bc5 (2026-11-27): build-circuits.yml run 45965954869's
-    // artifacts commit on top of 951f273, which added the six GIWA KYC /
-    // Dojang Playground v2 packages and their GIWA Sepolia records. A full
+    // circuits main 0ead3c5 (2026-12-24): build-circuits.yml run 51551997269's
+    // artifacts commit, which added binance-attestation and its BNB Smart
+    // Chain testnet record. A full
     // commit, never a branch, and the commit the table itself was generated from.
-    expect(real.VERIFICATION_KEYS_REF).toBe('9993bc5d263b78817b637830ab093af9e0258c31');
+    expect(real.VERIFICATION_KEYS_REF).toBe('0ead3c5863ee606ab6714314e3d1d4313dbf90f1');
     expect(real.VERIFICATION_KEYS_REF).toBe(real.PINNED_VERIFIERS_SOURCE_COMMIT);
   });
 });

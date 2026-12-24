@@ -113,6 +113,10 @@ describe('the package table', () => {
     expect(signerVariantsOf('oidc_domain_attestation')).toEqual(['standard', 'android', 'android_factory']);
     // The wallet signs a Human Passport proof: one package for every signer.
     expect(signerVariantsOf('human_passport_score')).toEqual(['standard']);
+    // Binance KYC is device-signed on the iPhone only: no Android package exists.
+    expect(signerVariantsOf('binance_attestation')).toEqual(['standard']);
+    expect(() => getCircuitPackage('binance_attestation', 'android')).toThrow(/binance_attestation.*android/);
+    expect(() => getCircuitPackage('binance_attestation', 'android_factory')).toThrow(/binance_attestation.*android_factory/);
   });
 
   // GIWA KYC and the Dojang Playground v2 (2026-11-27): the device status

@@ -412,6 +412,7 @@ const PUBLIC_INPUT_OFFSETS: Readonly<Record<CircuitId, ScopeNullifierOffsets>> =
   giwa_attestation: fieldOffsets('giwa_attestation'),
   dojang_playground: fieldOffsets('dojang_playground'),
   human_passport_score: fieldOffsets('human_passport_score'),
+  binance_attestation: fieldOffsets('binance_attestation'),
   // pubkey_modulus_limbs and the bounded domain sit before scope.
   oidc_domain_attestation: { kind: 'bytes', scope: [83, 114], nullifier: [115, 146] },
 });

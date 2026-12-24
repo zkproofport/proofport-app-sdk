@@ -62,6 +62,15 @@ export type OprfProofType = 'coinbase-kyc' | 'coinbase-country' | 'upbit-kyc' | 
 /** The circuits whose staging key lives on TACEO's staging network. */
 export type OprfStagingCircuitId = Exclude<OprfCircuitId, 'dojang_playground'>;
 
+const COINBASE_KYC_STAGING_KEY = Object.freeze({
+  proofType: 'coinbase-kyc' as const,
+  keyHash: '0x2017e23a0f09fa9fcf236e18814ae9d2456a566a93eb9b711a31a30880984662',
+  publicKey: Object.freeze({
+    x: '0x23f93d0a9b6bf6edf0b03cfcdd98771438925e58704ffd081dcf862cfca87e16',
+    y: '0x2b68df322517d46b0a3a1a48954434cc4f13438ec7b2907f0e99d15265543ac8',
+  }),
+});
+
 /**
  * TACEO's staging network keys, one per proof type, keyed by the circuit that
  * uses it: the proof type a request names, the public key the nodes answered
@@ -70,14 +79,7 @@ export type OprfStagingCircuitId = Exclude<OprfCircuitId, 'dojang_playground'>;
 export const TACEO_STAGING_OPRF_KEYS: Readonly<
   Record<OprfStagingCircuitId, Readonly<{ proofType: OprfProofType; keyHash: string; publicKey: Readonly<{ x: string; y: string }> }>>
 > = Object.freeze({
-  coinbase_attestation: Object.freeze({
-    proofType: 'coinbase-kyc',
-    keyHash: '0x2017e23a0f09fa9fcf236e18814ae9d2456a566a93eb9b711a31a30880984662',
-    publicKey: Object.freeze({
-      x: '0x23f93d0a9b6bf6edf0b03cfcdd98771438925e58704ffd081dcf862cfca87e16',
-      y: '0x2b68df322517d46b0a3a1a48954434cc4f13438ec7b2907f0e99d15265543ac8',
-    }),
-  }),
+  coinbase_attestation: COINBASE_KYC_STAGING_KEY,
   coinbase_country_attestation: Object.freeze({
     proofType: 'coinbase-country',
     keyHash: '0x2ef26b3f9aafed09448475952b6e08b04d9e38ef6379fd51b9504ef936818edc',
@@ -102,6 +104,13 @@ export const TACEO_STAGING_OPRF_KEYS: Readonly<
       y: '0x14e3bb87bef28e04c4a0f59bf9cd678197d0978a5f9326ba571284cfd6d262de',
     }),
   }),
+  // TEMPORARY (user decision 2026-12-24): the staging network has no key for
+  // Binance KYC yet, so it borrows Coinbase KYC's. The nullifier is a function
+  // of (key, wallet, domain, scope) and nothing else, so while this row stands
+  // one wallet's Coinbase KYC and Binance KYC proofs for the same domain and
+  // scope carry the SAME nullifier. Replace the row, and only this row, when
+  // the proof type gets its own key; every Binance nullifier changes then.
+  binance_attestation: COINBASE_KYC_STAGING_KEY,
 } as const);
 
 const staging = (): Readonly<Record<OprfCircuitId, string>> =>
@@ -111,6 +120,7 @@ const staging = (): Readonly<Record<OprfCircuitId, string>> =>
     giwa_attestation: TACEO_STAGING_OPRF_KEYS.giwa_attestation.keyHash,
     dojang_playground: TACEO_TESTNET_OPRF_KEY_HASH,
     human_passport_score: TACEO_STAGING_OPRF_KEYS.human_passport_score.keyHash,
+    binance_attestation: TACEO_STAGING_OPRF_KEYS.binance_attestation.keyHash,
   } satisfies Record<OprfCircuitId, string>);
 
 /**
@@ -130,6 +140,7 @@ const stagingProofTypes = (): Readonly<Record<OprfCircuitId, OprfProofType | nul
     giwa_attestation: TACEO_STAGING_OPRF_KEYS.giwa_attestation.proofType,
     dojang_playground: null,
     human_passport_score: TACEO_STAGING_OPRF_KEYS.human_passport_score.proofType,
+    binance_attestation: TACEO_STAGING_OPRF_KEYS.binance_attestation.proofType,
   } satisfies Record<OprfCircuitId, OprfProofType | null>);
 
 /**

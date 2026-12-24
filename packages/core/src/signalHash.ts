@@ -72,6 +72,7 @@ export const SIGNAL_HASH_LAYOUTS = Object.freeze({
   giwa_attestation: FIRST_THREE,
   dojang_playground: FIRST_THREE,
   human_passport_score: FIRST_THREE,
+  binance_attestation: FIRST_THREE,
 } satisfies Record<CircuitId, SignalHashLayout | null>);
 
 /** The circuits whose proofs carry a signal_hash. */

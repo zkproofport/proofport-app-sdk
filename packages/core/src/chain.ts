@@ -47,6 +47,7 @@ export const RPC_ENDPOINTS: Record<number, string> = {
   84532: 'https://sepolia.base.org', // Base Sepolia
   8453: 'https://mainnet.base.org', // Base Mainnet
   91342: 'https://sepolia-rpc.giwa.io', // GIWA Sepolia
+  97: 'https://bsc-testnet-dataseed.bnbchain.org', // BNB Smart Chain testnet
 };
 
 /*
@@ -159,6 +160,32 @@ export const GIWA_ATTESTATION_PUBLIC_INPUT_LAYOUT = {
 
 /** GIWA attestation public input count. */
 export const GIWA_ATTESTATION_PUBLIC_INPUT_COUNT = 133;
+
+/**
+ * Binance KYC public input layout, 133 fields in giwa_attestation's order
+ * (binance-attestation/src/main.nr): signal_hash 0-31, domain_separator 32-63,
+ * action_hash 64-95, signer_list_merkle_root 96-127 (the BABT operators), the
+ * OPRF four at 128-131, then attested_at 132: the unix seconds at which the
+ * wallet was read holding the token (circuits binance-libs/src/statement.nr).
+ */
+export const BINANCE_ATTESTATION_PUBLIC_INPUT_LAYOUT = {
+  SIGNAL_HASH_START: 0,
+  SIGNAL_HASH_END: 31,
+  DOMAIN_SEPARATOR_START: 32,
+  DOMAIN_SEPARATOR_END: 63,
+  ACTION_HASH_START: 64,
+  ACTION_HASH_END: 95,
+  MERKLE_ROOT_START: 96,
+  MERKLE_ROOT_END: 127,
+  OPRF_KEY_HASH: 128,
+  OPRF_DOMAIN: 129,
+  SCOPE: 130,
+  NULLIFIER: 131,
+  ATTESTED_AT: 132,
+} as const;
+
+/** Binance KYC public input count. */
+export const BINANCE_ATTESTATION_PUBLIC_INPUT_COUNT = 133;
 
 /**
  * Dojang Playground public input layout, 101 fields (dojang-playground-v2 and its Android packages, src/main.nr):

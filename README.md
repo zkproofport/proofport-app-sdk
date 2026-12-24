@@ -3,7 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/@zkproofport-app/sdk)](https://www.npmjs.com/package/@zkproofport-app/sdk)
 [![license](https://img.shields.io/npm/l/@zkproofport-app/sdk)](./LICENSE)
 
-TypeScript SDK for requesting zero-knowledge proofs from the [ZKProofport](https://zkproofport.com) mobile app and verifying them on-chain. Four circuits are officially supported today — Coinbase KYC, Coinbase country attestation, OIDC email-domain attestation (Google, Microsoft 365), and Human Passport score. Two more prove today against a testnet deployment and are marked experimental: GIWA attestation and Dojang Playground. [Circuit Identifiers](#circuit-identifiers) has the full list and what each status means.
+TypeScript SDK for requesting zero-knowledge proofs from the [ZKProofport](https://zkproofport.com) mobile app and verifying them on-chain. Four circuits are officially supported today — Coinbase KYC, Coinbase country attestation, OIDC email-domain attestation (Google, Microsoft 365), and Human Passport score. Three more are marked experimental: GIWA attestation, Dojang Playground and Binance KYC. [Circuit Identifiers](#circuit-identifiers) has the full list and what each status means.
 
 ## How It Works
 
@@ -128,6 +128,7 @@ import { CIRCUIT_IDS, CIRCUIT_SUPPORT_STATUS } from '@zkproofport-app/sdk/circui
 | `CIRCUIT_IDS.HUMAN_PASSPORT_SCORE` | `human_passport_score` | **Supported** |
 | `CIRCUIT_IDS.GIWA_ATTESTATION` | `giwa_attestation` | _Experimental_ |
 | `CIRCUIT_IDS.DOJANG_PLAYGROUND` | `dojang_playground` | _Experimental_ |
+| `CIRCUIT_IDS.BINANCE_ATTESTATION` | `binance_attestation` | _Experimental_ |
 
 **Supported** means generally available — build a product on it.
 
@@ -379,6 +380,31 @@ circuit's id. Its nullifier is built the same way as Coinbase KYC's.
 
 Testnet only, like `giwa_attestation`.
 
+### `binance_attestation`
+
+_Experimental._ Proves that the wallet signing the request holds a Binance
+Account Bound Token (BABT), which Binance issues on BNB Smart Chain to accounts
+that passed its identity verification. The app finds the wallet's token and the
+transaction that issued it, so a request needs a scope and nothing else. The
+proof is made on an iPhone.
+
+```typescript
+const { deepLink } = await sdk.createRelayRequest(
+  CIRCUIT_IDS.BINANCE_ATTESTATION,
+  { scope: 'myapp.com' },
+  { dappName: 'My App' },
+);
+```
+
+An action is optional, exactly as for `giwa_attestation`. The public inputs are
+the same 133 fields in the same order. `signer_list_merkle_root` is the root of
+Binance's issuer accounts, and `attested_at` is the time the app confirmed that
+the wallet holds exactly one token, checked against your clock as for
+`giwa_attestation`.
+
+The verifier is on BSC testnet (chain `97`). The mobile app shows this circuit
+in its Laboratory, which the user turns on in More.
+
 ### The domain a nullifier is keyed by
 
 Every circuit except `oidc_domain_attestation` keys its nullifier by your
@@ -411,7 +437,7 @@ circuit names are special:
 
 | What the circuit does with an action | Circuits |
 |---|---|
-| Signs it when present, signs the signal hash when not | `coinbase_attestation`, `coinbase_country_attestation`, `giwa_attestation`, `dojang_playground` |
+| Signs it when present, signs the signal hash when not | `coinbase_attestation`, `coinbase_country_attestation`, `giwa_attestation`, `dojang_playground`, `binance_attestation` |
 | Has no action inputs — sending one is refused, not ignored | OIDC domain |
 
 ```typescript
@@ -819,7 +845,7 @@ Wallet proofs (Coinbase KYC, Coinbase Country, Human Passport, and the experimen
 
 The SDK also checks that the proof was made with a signing key Google or Microsoft actually publishes. That key is part of the proof's public inputs, so a proof made with a self-generated key would otherwise pass the contract. The SDK fetches the provider's published keys, caches them as the provider's own cache headers allow, and returns `{ valid: false, error }` when the key is not among them or the keys cannot be fetched. Every verify method does this; there is nothing to call separately.
 
-For Coinbase KYC, Coinbase country and GIWA proofs the SDK checks that the attestation's signer belongs to the published signer set: the proof carries the root of the signer list it was made against, and a proof made against any other list is refused with `{ valid: false, error }`. A Coinbase KYC proof also names the time its attestation was confirmed unrevoked; it must be within the last 15 minutes (and not more than 5 minutes ahead of your clock), so verify a Coinbase KYC proof when you receive it rather than re-verifying a stored one later. This too runs in every verify method.
+For Coinbase KYC, Coinbase country, GIWA and Binance KYC proofs the SDK checks that the attestation's signer belongs to the published signer set: the proof carries the root of the signer list it was made against, and a proof made against any other list is refused with `{ valid: false, error }`. A Coinbase KYC proof also names the time its attestation was confirmed unrevoked; it must be within the last 15 minutes (and not more than 5 minutes ahead of your clock), so verify a Coinbase KYC proof when you receive it rather than re-verifying a stored one later. This too runs in every verify method.
 
 The one limit: a proof made with a key the provider has already withdrawn, which this process never saw while it was published, cannot be checked and is refused. Keys seen while published stay acceptable for 1 hour after they were last listed.
 
@@ -1095,7 +1121,7 @@ import type {
 
 | Type | Description |
 |------|-------------|
-| `CircuitId` | Union of the five canonical circuit IDs — `'coinbase_attestation' \| 'coinbase_country_attestation' \| 'oidc_domain_attestation' \| 'giwa_attestation' \| 'dojang_playground'`. Also exported from `@zkproofport-app/sdk/circuits` |
+| `CircuitId` | Union of the seven canonical circuit IDs — `'coinbase_attestation' \| 'coinbase_country_attestation' \| 'oidc_domain_attestation' \| 'giwa_attestation' \| 'dojang_playground' \| 'human_passport_score' \| 'binance_attestation'`. Also exported from `@zkproofport-app/sdk/circuits` |
 | `TypedAction` | The EIP-712 action a `giwa_attestation` proof binds to: `{ domain, types, primaryType, message }` — the same object `eth_signTypedData_v4` takes |
 | `CircuitSupportStatus` | `'supported' \| 'experimental' \| 'planned'` — see [Circuit Identifiers](#circuit-identifiers) |
 | `CircuitType` | Alias of `CircuitId`. Kept as the name used throughout `ProofRequest`, `ProofResponse` and the SDK methods |
@@ -1103,7 +1129,7 @@ import type {
 | `CoinbaseKycInputs` | Inputs for `coinbase_attestation`: `{ scope, userAddress?, rawTransaction? }` |
 | `CoinbaseCountryInputs` | Inputs for `coinbase_country_attestation`: `{ scope, countryList, isIncluded, action?, userAddress?, rawTransaction? }` |
 | `OidcDomainInputs` | Inputs for `oidc_domain_attestation`: `{ domain, scope, provider? }` |
-| `ActionBoundInputs` | Inputs for the circuits that can bind an EIP-712 action: `{ scope, action?, userAddress?, rawTransaction? }`. Whether the action is required is the circuit's property, in `CIRCUIT_ACTION_BINDING` — optional for `giwa_attestation` and `dojang_playground` |
+| `ActionBoundInputs` | Inputs for the circuits that can bind an EIP-712 action: `{ scope, action?, userAddress?, rawTransaction? }`. Whether the action is required is the circuit's property, in `CIRCUIT_ACTION_BINDING` — optional for `giwa_attestation`, `dojang_playground` and `binance_attestation` |
 | `GiwaAttestationInputs` | Alias of `ActionBoundInputs`, for `giwa_attestation` |
 | `DojangPlaygroundInputs` | Alias of `ActionBoundInputs`, for `dojang_playground` |
 | `CircuitInputs` | Union of every input type above (plus an empty-input form for circuits that need nothing from the dApp) |

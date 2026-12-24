@@ -27,7 +27,8 @@ export const RELAY_URLS: Record<SDKEnvironment, string> = {
  * Mirrors the mobile app's `CIRCUIT_NETWORKS` (proofport-app
  * src/config/contracts.ts), because a proof is checked where the app said its
  * verifier is: Base for the Coinbase and OIDC circuits, GIWA Sepolia for GIWA
- * and Dojang (testnet-only).
+ * and Dojang (testnet-only), BNB Smart Chain testnet for Binance KYC (its
+ * token is read on BNB Smart Chain mainnet; the verifier lives on testnet).
  * The ADDRESS on that chain always comes from core's pinned table, never from
  * a proof response.
  */
@@ -39,6 +40,7 @@ export const VERIFICATION_CHAINS = {
     giwa_attestation: 91342,
     dojang_playground: 91342,
     human_passport_score: 8453,
+    binance_attestation: 97,
   },
   staging: {
     coinbase_attestation: 84532,
@@ -47,6 +49,7 @@ export const VERIFICATION_CHAINS = {
     giwa_attestation: 91342,
     dojang_playground: 91342,
     human_passport_score: 84532,
+    binance_attestation: 97,
   },
   local: {
     coinbase_attestation: 84532,
@@ -55,6 +58,7 @@ export const VERIFICATION_CHAINS = {
     giwa_attestation: 91342,
     dojang_playground: 91342,
     human_passport_score: 84532,
+    binance_attestation: 97,
   },
 } as const satisfies Record<SDKEnvironment, Record<CircuitType, number>>;
 
@@ -171,6 +175,15 @@ export const CIRCUIT_METADATA: Record<CircuitType, {
     description: 'Prove a Human Passport score at or above a threshold, optionally authorizing one EIP-712 action',
     publicInputsCount: 135,
     publicInputNames: ['signal_hash', 'domain_separator', 'action_hash', 'signer_list_merkle_root', 'oprf_key_hash', 'domain', 'scope', 'nullifier', 'min_score', 'scorer_id', 'now'],
+  },
+  // binance-attestation/src/main.nr: giwa_attestation's fields in its order;
+  // the root is over the BABT operators, attested_at is when the wallet was
+  // read holding the token = 133 fields.
+  binance_attestation: {
+    name: 'Binance KYC',
+    description: 'Prove Binance identity verification, optionally authorizing one EIP-712 action',
+    publicInputsCount: 133,
+    publicInputNames: ['signal_hash', 'domain_separator', 'action_hash', 'signer_list_merkle_root', 'oprf_key_hash', 'domain', 'scope', 'nullifier', 'attested_at'],
   },
 };
 
