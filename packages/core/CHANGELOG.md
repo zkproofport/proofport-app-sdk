@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0-beta.14](https://github.com/zkproofport/proofport-app-sdk/compare/core-v0.4.0-beta.13...core-v0.4.0-beta.14) (2026-12-24)
+
+
+### Features
+
+* **core:** judge binance_attestation proofs of the Binance account bound token ([feaa91b](https://github.com/zkproofport/proofport-app-sdk/commit/feaa91bff7aad0b462a08dbfe2cf55fc1c8583e8))
+
 ## [0.4.0-beta.13](https://github.com/zkproofport/proofport-app-sdk/compare/core-v0.4.0-beta.12...core-v0.4.0-beta.13) (2026-12-12)
 
 
