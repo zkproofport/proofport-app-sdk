@@ -109,7 +109,7 @@ describe('generate-pinned-verifiers.mjs', () => {
     expect(text).toMatch(new RegExp(`coinbase_attestation: Object\\.freeze\\(\\{\\n {4}84532: Object\\.freeze\\(\\{ address: '${address(2)}'`));
     expect(text).toContain('export const PINNED_VARIANT_VERIFIERS');
     // Every circuit with an android package has a row, empty when nothing is deployed.
-    const emptyRows = ['coinbase_attestation', 'coinbase_country_attestation', 'oidc_domain_attestation', 'giwa_attestation', 'dojang_playground']
+    const emptyRows = ['coinbase_attestation', 'coinbase_country_attestation', 'oidc_domain_attestation', 'giwa_attestation', 'dojang_playground', 'binance_attestation']
       .map(id => `\\n {4}${id}: Object\\.freeze\\(\\{\\}\\),`)
       .join('');
     expect(text).toMatch(new RegExp(`android: Object\\.freeze\\(\\{${emptyRows}\\n {2}\\}\\),`));

@@ -385,8 +385,7 @@ Testnet only, like `giwa_attestation`.
 _Experimental._ Proves that the wallet signing the request holds a Binance
 Account Bound Token (BABT), which Binance issues on BNB Smart Chain to accounts
 that passed its identity verification. The app finds the wallet's token and the
-transaction that issued it, so a request needs a scope and nothing else. The
-proof is made on an iPhone.
+transaction that issued it, so a request needs a scope and nothing else.
 
 ```typescript
 const { deepLink } = await sdk.createRelayRequest(

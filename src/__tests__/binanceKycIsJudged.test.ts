@@ -11,7 +11,7 @@
  *                0, 2^64 - 1, 2^64, HTML, an empty string refused
  *   OPRF key     the staging row only: another circuit's key hash refused, the
  *                borrowed row changes no other circuit's
- *   verifier     the pinned chain 97 contract only: a contract the response
+ *   verifier     the pinned chain 97 contract of the proof's signer variant only: a contract the response
  *                names, another chain and another key are refused
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -132,6 +132,20 @@ describe('the pinned verifier', () => {
     expect(r).toMatchObject({ valid: true });
     expect(Contract).toHaveBeenCalledTimes(1);
     expect(String(Contract.mock.calls[0][0]).toLowerCase()).toBe(PINNED);
+  });
+  it.each([
+    ['android', '0xe67d6164cb401f0755c288d79ee8408955557542'], // circuits deployments/97/BinanceAttestationAndroid.json
+    ['android_factory', '0x4502104005440668bb05221dd0cd7cf05f1ec0c2'], // .../BinanceAttestationAndroidFactory.json
+  ] as const)("%s: an Android proof reaches its own package's contract, never the iPhone's", async (signerVariant, pinned) => {
+    const android = { ...parsed(), proofHex: '0x' + 'ab'.repeat(10688) };
+    const r = await verifyProofOnChain('binance_attestation', android, {}, { chainId: 97 }, undefined, { ...ENV, signerVariant });
+    expect(r).toMatchObject({ valid: true });
+    expect(Contract).toHaveBeenCalledTimes(1);
+    expect(String(Contract.mock.calls[0][0]).toLowerCase()).toBe(pinned);
+    Contract.mockClear();
+    const other = await verifyProofOnChain('binance_attestation', android, {}, { chainId: 56 }, undefined, { ...ENV, signerVariant });
+    expect(other).toMatchObject({ valid: false, error: expect.stringMatching(/binance_attestation/) });
+    expect(Contract).not.toHaveBeenCalled();
   });
   it('a contract the response names is never called', async () => {
     const other = '0x' + '22'.repeat(20);

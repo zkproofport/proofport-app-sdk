@@ -27,6 +27,8 @@ export const VERIFIER_BY_SCRIPT = Object.freeze({
   DojangPlaygroundV2AndroidFactory: { circuit: 'dojang_playground', variant: 'android_factory' },
   HumanPassportScore: { circuit: 'human_passport_score', variant: 'standard' },
   BinanceAttestation: { circuit: 'binance_attestation', variant: 'standard' },
+  BinanceAttestationAndroid: { circuit: 'binance_attestation', variant: 'android' },
+  BinanceAttestationAndroidFactory: { circuit: 'binance_attestation', variant: 'android_factory' },
 });
 
 /**

@@ -108,23 +108,22 @@ describe('the package table', () => {
         'oidc_domain_attestation',
         'giwa_attestation',
         'dojang_playground',
+        'binance_attestation',
       ]);
     }
     expect(signerVariantsOf('oidc_domain_attestation')).toEqual(['standard', 'android', 'android_factory']);
     // The wallet signs a Human Passport proof: one package for every signer.
     expect(signerVariantsOf('human_passport_score')).toEqual(['standard']);
-    // Binance KYC is device-signed on the iPhone only: no Android package exists.
-    expect(signerVariantsOf('binance_attestation')).toEqual(['standard']);
-    expect(() => getCircuitPackage('binance_attestation', 'android')).toThrow(/binance_attestation.*android/);
-    expect(() => getCircuitPackage('binance_attestation', 'android_factory')).toThrow(/binance_attestation.*android_factory/);
   });
 
   // GIWA KYC and the Dojang Playground v2 (2026-11-27): the device status
   // statement made them device-signed, so three packages like Coinbase KYC v2.
+  // Binance KYC's holding statement likewise (2026-12-25).
   it.each([
     ['giwa_attestation', 'giwa-attestation-v2', 'GiwaAttestationV2'],
     ['dojang_playground', 'dojang-playground-v2', 'DojangPlaygroundV2'],
-  ] as const)('%s names its three v2 packages', (id, dir, script) => {
+    ['binance_attestation', 'binance-attestation', 'BinanceAttestation'],
+  ] as const)('%s names its three packages', (id, dir, script) => {
     expect(getCircuitPackage(id, 'standard')).toEqual({ packageDir: dir, vkPath: `${dir}/target/vk/vk`, deployScriptName: script, logCircuitSize: 20 });
     expect(getCircuitPackage(id, 'android')).toEqual({
       packageDir: `${dir}-android`,

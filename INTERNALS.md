@@ -171,7 +171,9 @@ SDK's `verifyOnChain`, `verifyResponseOnChain`, `verifyResponseOffChain`:
   (`checkBinanceAttestationProof`). The set is the token's ten operator
   accounts in grant order, read from the grant block by
   `scripts/read-binance-operators.mjs`; `scripts/signer-lists/binance-operators.json`
-  is the one copy, and the app builds its tree from core's export.
+  is the one copy, and the app builds its tree from core's export. Three
+  signer packages since core 0.4.0-beta.15 (2026-12-25): standard, android and
+  android_factory, each with its own BSC testnet verifier.
   Its OPRF key row is `coinbase-kyc`'s staging key, a temporary loan
   (`oprfKeyHashes.ts`): the OPRF query carries no circuit id, so until Binance
   KYC has its own key, one wallet gets the SAME nullifier from a Coinbase KYC

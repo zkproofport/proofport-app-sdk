@@ -199,10 +199,10 @@ const CIRCUIT_PACKAGE_ROWS = {
   human_passport_score: {
     standard: { packageDir: 'human-passport-score', vkPath: 'human-passport-score/target/vk/vk', deployScriptName: 'HumanPassportScore' },
   },
-  // The iPhone / server signer package only: there is no Android package, so an
-  // `android` claim is refused by name (getCircuitPackage).
   binance_attestation: {
-    standard: { packageDir: 'binance-attestation', vkPath: 'binance-attestation/target/vk/vk', deployScriptName: 'BinanceAttestation' },
+    standard: { packageDir: 'binance-attestation', vkPath: 'binance-attestation/target/vk/vk', deployScriptName: 'BinanceAttestation', logCircuitSize: 20 },
+    android: { packageDir: 'binance-attestation-android', vkPath: 'binance-attestation-android/target/vk/vk', deployScriptName: 'BinanceAttestationAndroid', logCircuitSize: 21 },
+    android_factory: { packageDir: 'binance-attestation-android-factory', vkPath: 'binance-attestation-android-factory/target/vk/vk', deployScriptName: 'BinanceAttestationAndroidFactory', logCircuitSize: 21 },
   },
 } satisfies Record<CircuitId, { readonly standard: CircuitPackage } & Partial<Record<SignerVariant, CircuitPackage>>>;
 
