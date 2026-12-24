@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.0-beta.19](https://github.com/zkproofport/proofport-app-sdk/compare/v0.5.0-beta.18...v0.5.0-beta.19) (2026-12-24)
+
+
+### Features
+
+* **core:** pin the Android binance_attestation verifiers ([d36fdbf](https://github.com/zkproofport/proofport-app-sdk/commit/d36fdbf4f69ff6d2eef3a1a56af53e28b32c7bd0))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @zkproofport-app/core bumped from 0.4.0-beta.14 to 0.4.0-beta.15
+
 ## [0.5.0-beta.18](https://github.com/zkproofport/proofport-app-sdk/compare/v0.5.0-beta.17...v0.5.0-beta.18) (2026-12-24)
 
 
